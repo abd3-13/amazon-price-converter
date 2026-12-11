@@ -8,10 +8,27 @@ Click the button below to install directly into Tampermonkey:
 
 [![Install on Tampermonkey](https://img.shields.io/badge/Install%20on-Tampermonkey-blue?style=for-the-badge)](https://tampermonkey.net/?install=https://raw.githubusercontent.com/abd3-13/amazon-price-converter/main/Amazon-price-converter.userscript.js)
 
-Or manually:
-1. Install the [Tampermonkey extension](https://www.tampermonkey.net/) for your browser.
-2. Click the install button above, or paste this URL into Tampermonkey's "Install from URL":
-   `https://raw.githubusercontent.com/abd3-13/amazon-price-converter/main/Amazon-price-converter.userscript.js`
+Or click the direct userscript link:
+
+[**📥 Install Amazon-price-converter.user.js**](https://raw.githubusercontent.com/abd3-13/amazon-price-converter/main/Amazon-price-converter.userscript.js)
+
+### How to install
+
+You need a userscript manager extension installed first:
+
+| Browser | Extension |
+|---------|-----------|
+| Chrome / Edge | [Tampermonkey](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) or [Violentmonkey](https://chrome.google.com/webstore/detail/violent-monkey/jinjaccalgkegednnccohejagnlnfdag) |
+| Firefox | [Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) or [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) |
+| Safari | [Tampermonkey](https://www.tampermonkey.net/?browser=safari) or [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) |
+
+Once installed, click the **Install on Tampermonkey** button above. Your userscript manager will open and ask you to confirm the install.
+
+If you already have a userscript manager and the button doesn't work, paste this URL into your manager's "Install from URL":
+
+```
+https://raw.githubusercontent.com/abd3-13/amazon-price-converter/main/Amazon-price-converter.userscript.js
+```
 
 ## Supported Amazon marketplaces
 
@@ -38,7 +55,7 @@ Open the control panel and click **Debug: OFF** to enable verbose console loggin
 ## Development
 
 ```
-git clone https://github.com/abd3-13/amazon-price-converter.git
+git clone git@github.com:abd3-13/amazon-price-converter.git
 cd amazon-price-converter
 ```
 
