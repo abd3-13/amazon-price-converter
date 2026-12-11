@@ -17,9 +17,6 @@
 // @match        https://www.amazon.sa/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_addStyle
-// @connect      open.er-api.com
-// @connect      api.frankfurter.app
-// @connect      api.frankfurter.dev
 // @connect      croncopia.com
 // @run-at       document-start
 // ==/UserScript==
@@ -417,66 +414,7 @@
         }
 
         /*
-         * Primary API
-         */
-        try {
-            debug('getRate: calling primary API:', from);
-            const data = await requestJSON(
-                `https://open.er-api.com/v6/latest/${from}`
-            );
-
-            if (
-                data &&
-                data.result === 'success' &&
-                data.rates &&
-                typeof data.rates[to] === 'number'
-            ) {
-                const rate = data.rates[to];
-
-                rates[key] = rate;
-                saveCachedRate(from, to, rate);
-
-                debug('getRate: primary API success:', rate);
-
-                return rate;
-            }
-
-            debug('getRate: primary API returned invalid data');
-        } catch (error) {
-            debug('getRate: primary API failed:', error);
-        }
-
-        /*
-         * Fallback API
-         */
-        try {
-            debug('getRate: calling fallback API:', from, '->', to);
-            const data = await requestJSON(
-                `https://api.frankfurter.app/latest?from=${from}&to=${to}`
-            );
-
-            if (
-                data &&
-                data.rates &&
-                typeof data.rates[to] === 'number'
-            ) {
-                const rate = data.rates[to];
-
-                rates[key] = rate;
-                saveCachedRate(from, to, rate);
-
-                debug('getRate: fallback API success:', rate);
-
-                return rate;
-            }
-
-            debug('getRate: fallback API returned invalid data');
-        } catch (error) {
-            debug('getRate: fallback API failed:', error);
-        }
-
-        /*
-         * Tertiary API: croncopia.com (no API key, ETB base)
+         * Live API: croncopia.com (no API key, ETB base)
          * Response: {"base": "ETB", "rates": {"USD": 0.00619, ...}}
          *         rates[X] = units of X per 1 ETB
          */
@@ -526,7 +464,7 @@
 
         /*
          * Dummy fallback so the conversion still works for testing
-         * when all exchange APIs are down.
+         * when the live API is down.
          */
         const dummyRate = CONFIG.dummyRate;
 
