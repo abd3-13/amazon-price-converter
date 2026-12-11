@@ -28,7 +28,7 @@
         defaultCurrency: 'ETB',
         rateCacheHours: 12,
         decimals: 0,
-        dummyRate: 55,   // dummy rate for testing when APIs fail
+        dummyRate: 1.74,   // dummy rate for testing when APIs fail
         debug: false     // set true to enable verbose console logging
     };
 
