@@ -932,55 +932,68 @@
         const observer =
             new MutationObserver(
                 mutations => {
-                    debug('Observer: received', mutations.length, 'mutation(s)');
-
-                    for (
-                        const mutation
-                        of mutations
-                    ) {
+                    try {
                         debug(
-                            'Observer: mutation type:',
-                            mutation.type,
-                            '| target:',
-                            mutation.target?.className || mutation.target
+                            'Observer: received',
+                            mutations.length,
+                            'mutation(s)'
                         );
-                    }
 
-                    let changed = false;
-
-                    for (
-                        const mutation
-                        of mutations
-                    ) {
-                        if (
-                            (mutation.type === 'childList' &&
-                             mutation.addedNodes.length) ||
-                            mutation.type === 'characterData' ||
-                            mutation.type === 'attributes'
+                        for (
+                            const mutation
+                            of mutations
                         ) {
-                            changed = true;
-                            break;
+                            debug(
+                                'Observer: mutation type:',
+                                mutation.type,
+                                '| target:',
+                                mutation.target?.className ||
+                                    mutation.target
+                            );
                         }
-                    }
 
-                    if (!changed) {
-                        debug('Observer: no relevant changes, skipping');
-                        return;
-                    }
+                        let changed = false;
 
-                    debug('Observer: relevant change detected, scheduling rescan');
+                        for (
+                            const mutation
+                            of mutations
+                        ) {
+                            if (
+                                (mutation.type === 'childList' &&
+                                 mutation.addedNodes.length) ||
+                                mutation.type === 'characterData' ||
+                                mutation.type === 'attributes'
+                            ) {
+                                changed = true;
+                                break;
+                            }
+                        }
 
-                    clearTimeout(
-                        processTimer
-                    );
+                        if (!changed) {
+                            debug(
+                                'Observer: no relevant changes, skipping'
+                            );
+                            return;
+                        }
 
-                    processTimer =
-                        setTimeout(
-                            () => {
-                                processAllPrices();
-                            },
-                            300
+                        debug(
+                            'Observer: relevant change detected, scheduling rescan'
                         );
+
+                        clearTimeout(
+                            processTimer
+                        );
+
+                        processTimer =
+                            setTimeout(
+                                () => {
+                                    processAllPrices();
+                                },
+                                800
+                            );
+                    } catch (error) {
+                        debug('Observer callback error:', error);
+                    }
                 }
             );
 
