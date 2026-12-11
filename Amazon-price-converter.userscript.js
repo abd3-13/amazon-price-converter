@@ -77,6 +77,8 @@
     let rates = {};
     let processing = false;
     let processTimer = null;
+    let apiSource = null;       // which API was last tried
+    let lastApiError = null;    // last API error message
 
     /*
      * ------------------------------------------------------------
@@ -163,6 +165,29 @@
             margin-top: 4px;
             font-size: 11px;
             color: #666;
+        }
+
+        #apc-api {
+            margin-top: 4px;
+            font-size: 10px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            background: #fafafa;
+            color: #444;
+            word-break: break-all;
+        }
+
+        #apc-api.ok {
+            background: #e6f4ea;
+            border-color: #6fbf73;
+            color: #2e7d32;
+        }
+
+        #apc-api.fail {
+            background: #fdecea;
+            border-color: #e57373;
+            color: #c62828;
         }
     `);
 
@@ -419,6 +444,9 @@
          *         rates[X] = units of X per 1 ETB
          */
         try {
+            apiSource = 'croncopia.com';
+            lastApiError = null;
+
             debug('getRate: calling croncopia API');
             const data = await requestJSON(
                 'https://croncopia.com/api/exchange/ETB.json'
@@ -449,16 +477,23 @@
                     rates[key] = rate;
                     saveCachedRate(from, to, rate);
 
+                    lastApiError = null;
                     debug('getRate: croncopia API success:', rate);
 
                     return rate;
                 }
 
+                lastApiError =
+                    'croncopia returned invalid rate';
                 debug('getRate: croncopia API returned invalid rate');
             } else {
+                lastApiError =
+                    'croncopia returned invalid data';
                 debug('getRate: croncopia API returned invalid data');
             }
         } catch (error) {
+            lastApiError =
+                'croncopia failed: ' + error.message;
             debug('getRate: croncopia API failed:', error);
         }
 
@@ -466,6 +501,10 @@
          * Dummy fallback so the conversion still works for testing
          * when the live API is down.
          */
+        if (lastApiError) {
+            debug('getRate: falling back to dummy rate:', dummyRate);
+        }
+
         const dummyRate = CONFIG.dummyRate;
 
         rates[key] = dummyRate;
@@ -798,6 +837,15 @@
         panel.appendChild(rate);
         panel.appendChild(status);
 
+        const api =
+            document.createElement('div');
+
+        api.id = 'apc-api';
+        api.textContent =
+            'API: not yet checked';
+
+        panel.appendChild(api);
+
         document.body.appendChild(panel);
     }
 
@@ -810,6 +858,11 @@
         const statusElement =
             document.getElementById(
                 'apc-status'
+            );
+
+        const apiElement =
+            document.getElementById(
+                'apc-api'
             );
 
         if (
@@ -848,6 +901,25 @@
 
         statusElement.textContent =
             `${count} price${count === 1 ? '' : 's'} converted`;
+
+        if (apiElement) {
+            if (apiSource === null) {
+                apiElement.textContent =
+                    'API: not yet checked';
+                apiElement.className =
+                    '';
+            } else if (lastApiError) {
+                apiElement.textContent =
+                    `API: ${apiSource} failed — ${lastApiError}`;
+                apiElement.className =
+                    'fail';
+            } else {
+                apiElement.textContent =
+                    `API: ${apiSource} OK`;
+                apiElement.className =
+                    'ok';
+            }
+        }
     }
 
     /*
