@@ -20,6 +20,7 @@
 // @connect      open.er-api.com
 // @connect      api.frankfurter.app
 // @connect      api.frankfurter.dev
+// @connect      croncopia.com
 // @run-at       document-start
 // ==/UserScript==
 
@@ -475,8 +476,57 @@
         }
 
         /*
+         * Tertiary API: croncopia.com (no API key, ETB base)
+         * Response: {"base": "ETB", "rates": {"USD": 0.00619, ...}}
+         *         rates[X] = units of X per 1 ETB
+         */
+        try {
+            debug('getRate: calling croncopia API');
+            const data = await requestJSON(
+                'https://croncopia.com/api/exchange/ETB.json'
+            );
+
+            if (data && data.rates && typeof data.rates === 'object') {
+                const cronRates = data.rates;
+                let rate;
+
+                if (from === 'ETB') {
+                    // 1 ETB = cronRates[to] of `to`
+                    rate = cronRates[to];
+                } else if (to === 'ETB') {
+                    // cronRates[from] = units of `from` per 1 ETB
+                    // so 1 `from` = 1 / cronRates[from] ETB
+                    rate = 1 / cronRates[from];
+                } else {
+                    // both non-ETB: rate = cronRates[to] / cronRates[from]
+                    rate = cronRates[to] / cronRates[from];
+                }
+
+                if (
+                    rate &&
+                    typeof rate === 'number' &&
+                    Number.isFinite(rate) &&
+                    rate > 0
+                ) {
+                    rates[key] = rate;
+                    saveCachedRate(from, to, rate);
+
+                    debug('getRate: croncopia API success:', rate);
+
+                    return rate;
+                }
+
+                debug('getRate: croncopia API returned invalid rate');
+            } else {
+                debug('getRate: croncopia API returned invalid data');
+            }
+        } catch (error) {
+            debug('getRate: croncopia API failed:', error);
+        }
+
+        /*
          * Dummy fallback so the conversion still works for testing
-         * when both exchange APIs are down.
+         * when all exchange APIs are down.
          */
         const dummyRate = CONFIG.dummyRate;
 
